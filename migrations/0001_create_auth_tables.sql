@@ -4,24 +4,24 @@ CREATE TABLE users (
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-)
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
 
 CREATE TABLE groups (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL UNIQUE,
     description TEXT,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
 );
 
 CREATE TABLE permissions (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL UNIQUE,
-    description TEXT
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    description TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
 );
 
 CREATE TABLE user_groups (
@@ -38,4 +38,15 @@ CREATE TABLE group_permissions (
     PRIMARY KEY (group_id, permission_id),
     FOREIGN KEY (group_id) REFERENCES groups(id),
     FOREIGN KEY (permission_id) REFERENCES permissions(id)
+);
+
+CREATE TABLE sessions (
+    id TEXT NOT NULL,
+    user_id TEXT,
+    expires_at INTEGER,
+    user_agent TEXT,
+    ip_address TEXT,
+    revoked_at INTEGER,
+    created_at INTEGER,
+    FOREIGN KEY(user_id) REFERENCES users(id)
 );
