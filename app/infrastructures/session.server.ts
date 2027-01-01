@@ -7,6 +7,7 @@ import {
   updateSessionById,
 } from "~/repositories/session.server";
 import { db } from "./cloudflare.server";
+import { env } from "cloudflare:workers";
 
 export function createUserSessionStorage() {
   return createSessionStorage({
@@ -16,6 +17,7 @@ export function createUserSessionStorage() {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
+      secrets: [env.SESSION_SECRET],
     },
     async createData(data, expires) {
       const session = await createSession(db, {

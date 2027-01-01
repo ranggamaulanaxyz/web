@@ -1,4 +1,5 @@
 import {
+  data,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -10,6 +11,7 @@ import { TooltipProvider } from "./components/ui/tooltip";
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { commitUserSession, getUserSession } from "./lib/session.server";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -23,6 +25,22 @@ export const links: Route.LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
 ];
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const cookieHeader = request.headers.get("Cookie");
+  const session = await getUserSession(cookieHeader);
+
+  const userAgent = request.headers.get("User-Agent");
+  const ipAddress = request.headers.get("CF-Connecting-IP");
+  session.set("userAgent", userAgent);
+  session.set("ipAddress", ipAddress);
+
+  return data(null, {
+    headers: {
+      "Set-Cookie": await commitUserSession(session),
+    },
+  });
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

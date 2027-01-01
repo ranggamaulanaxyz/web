@@ -5,29 +5,27 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "../ui/input-group";
-import { useState } from "react";
+import React, { useState } from "react";
 import { getFieldProps } from "~/lib/conform";
 import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { getInputProps, type FieldMetadata } from "@conform-to/react";
-import { toFieldErrors } from "~/lib/utils";
+import { cn, toFieldErrors } from "~/lib/utils";
+import { Button } from "../ui/button";
 
 export function FieldText({
   field,
   label,
-  placeholder,
+  inputProps,
 }: {
   field: FieldMetadata<string>;
   label?: string;
-  placeholder?: string;
+  inputProps?: React.ComponentProps<"input">;
 }) {
   return (
     <Field {...getFieldProps(field)}>
-      {label && <FieldLabel htmlFor="id">{label}</FieldLabel>}
-      <Input
-        {...getInputProps(field, { type: "text" })}
-        placeholder={placeholder}
-      />
+      {label && <FieldLabel htmlFor={field.id}>{label}</FieldLabel>}
+      <Input {...getInputProps(field, { type: "text" })} {...inputProps} />
       <FieldError errors={toFieldErrors(field.errors)} />
     </Field>
   );
@@ -36,34 +34,39 @@ export function FieldText({
 export function FieldPassword({
   field,
   label,
-  placeholder,
+  inputProps,
 }: {
   field: FieldMetadata<string>;
   label?: string;
-  placeholder?: string;
+  inputProps?: React.ComponentProps<"input">;
 }) {
   const [show, setShow] = useState(false);
   return (
     <Field {...getFieldProps(field)}>
-      {label && <FieldLabel htmlFor="id">{label}</FieldLabel>}
-      <InputGroup>
-        <InputGroupInput
+      {label && <FieldLabel htmlFor={field.id}>{label}</FieldLabel>}
+      <div className="relative">
+        <Input
           {...getInputProps(field, { type: show ? "text" : "password" })}
-          placeholder={placeholder}
+          {...{
+            className: cn(inputProps?.className, "pr-8"),
+            ...inputProps,
+          }}
         />
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
+        <div className="absolute top-1/2 right-0 -translate-y-1/2">
+          <Button
             aria-label={`${show ? "Hide" : "Show"} ${label?.toLowerCase()}`}
             title={`${show ? "Hide" : "Show"} ${label?.toLowerCase()}`}
-            size="icon-xs"
+            variant="ghost"
+            size="icon"
+            type="button"
             onClick={() => {
               setShow(!show);
             }}
           >
             {show ? <EyeOffIcon /> : <EyeIcon />}
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
+          </Button>
+        </div>
+      </div>
       <FieldError errors={toFieldErrors(field.errors)} />
     </Field>
   );

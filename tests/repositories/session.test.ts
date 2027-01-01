@@ -1,9 +1,7 @@
 import { createTestServer } from "@cloudflare/test-server";
 import {
   afterAll,
-  afterEach,
   beforeAll,
-  beforeEach,
   describe,
   expect,
   it,
@@ -25,14 +23,7 @@ const worker = server.getWorker<typeof import("../../cloudflare.config")>();
 describe("Session repository", () => {
   beforeAll(async () => {
     await server.listen();
-  });
-
-  beforeEach(async () => {
     await worker.applyD1Migrations("DATABASE");
-  });
-
-  afterEach(async () => {
-    await server.reset();
   });
 
   afterAll(async () => {

@@ -20,6 +20,7 @@ export default {
     },
     entrypoint: "./workers/app.ts",
     env: {
+      SESSION_SECRET: bindings.secret(),
       DATABASE: bindings.d1({
         id: "c2829eb5-3743-430f-87e4-95ee0aac5d69",
         name: "web",
